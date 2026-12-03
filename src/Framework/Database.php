@@ -27,7 +27,7 @@ class Database
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
             ]);
         } catch (PDOException $e) {
-            die("Unnable to connect to database");
+            die("Nie udało się połączyć z bazą danych.");
         }
     }
 
@@ -65,5 +65,25 @@ class Database
         $this->results = $this->stmt->fetchAll(PDO::FETCH_ASSOC);
 
         return $this;
+    }
+
+    public function beginTransaction(): bool
+    {
+        return $this->connection->beginTransaction();
+    }
+
+    public function commit(): bool
+    {
+        return $this->connection->commit();
+    }
+
+    public function rollBack(): bool
+    {
+        return $this->connection->rollBack();
+    }
+
+    public function inTransaction(): bool
+    {
+        return $this->connection->inTransaction();
     }
 }

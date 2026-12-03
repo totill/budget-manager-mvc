@@ -23,3 +23,8 @@ function redirectTo(string $path)
     http_response_code(Http::REDIRECT_STATUS_CODE);
     exit;
 }
+
+function formatAmount(float|string|int $amount): string
+{
+    return number_format((float) $amount, 2, ',', ' ');
+}

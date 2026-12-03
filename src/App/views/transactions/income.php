@@ -22,10 +22,13 @@
                         <div class="input-group">
                             <input
                                 type="number"
+                                step="0.01"
+                                min="0.01"
                                 class="form-control userInput labeledInput"
                                 id="amount"
                                 name="amount"
-                                step="0.01"
+                                id="amount"
+                                name="amount"
                                 placeholder="Podaj kwotę w PLN"
                                 value="<?php echo e($oldFormData['amount'] ?? ''); ?>">
 
@@ -41,13 +44,19 @@
                     <div class="mb-3">
                         <label for="date">Data</label>
                         <div class="input-group choose-date">
-                            <input value="<?php echo e($oldFormData['date'] ?? ''); ?>" name="date" type="date" />
-                            <?php if (array_key_exists('date', $errors)) : ?>
-                                <div class="choose-date form-control userInput labeledInput">
-                                    <?php echo e($errors['date'][0]); ?>
-                                </div>
-                            <?php endif; ?>
+                            <input
+                                id="date"
+                                value="<?php echo e($oldFormData['date'] ?? date('Y-m-d')); ?>"
+                                name="date"
+                                type="date"
+                                class="form-control userInput labeledInput" />
                         </div>
+
+                        <?php if (array_key_exists('date', $errors)) : ?>
+                            <div class="choose-date">
+                                <?php echo e($errors['date'][0]); ?>
+                            </div>
+                        <?php endif; ?>
 
                     </div>
 
@@ -62,8 +71,10 @@
                             <option value="">Wybierz...</option>
 
                             <?php foreach ($categories as $cat) : ?>
-                                <option value="<?= e($cat) ?>" <?= ($oldFormData['category'] ?? '') === $cat ? 'selected' : '' ?>>
-                                    <?= e($cat) ?>
+                                <option
+                                    value="<?= e($cat['id']) ?>"
+                                    <?= (string)($oldFormData['category'] ?? '') === (string)$cat['id'] ? 'selected' : '' ?>>
+                                    <?= e($cat['name']) ?>
                                 </option>
                             <?php endforeach; ?>
 
@@ -74,8 +85,6 @@
                                 <?php echo e($errors['category'][0]); ?>
                             </div>
                         <?php endif; ?>
-
-                        <!-- <div class="invalid-feedback">Należy wybrać kategorię.</div> -->
                     </div>
 
                     <div class="mb-3">

@@ -22,8 +22,12 @@
                         <label for="amount">Kwota</label>
                         <div class="input-group">
                             <input
-                                type="text"
-                                class="form-control"
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                class="form-control userInput labeledInput"
+                                id="amount"
+                                name="amount"
                                 id="amount"
                                 name="amount"
                                 placeholder="Podaj kwotę w PLN"
@@ -42,28 +46,35 @@
                         <label for="date">Data</label>
 
                         <div class="input-group choose-date">
-                            <input value="<?php echo e($oldFormData['date'] ?? ''); ?>" name="date" type="date" />
-                            <?php if (array_key_exists('date', $errors)) : ?>
-                                <div class="choose-date form-control userInput labeledInput">
-                                    <?php echo e($errors['date'][0]); ?>
-                                </div>
-                            <?php endif; ?>
+                            <input
+                                id="date"
+                                value="<?php echo e($oldFormData['date'] ??  date('Y-m-d')); ?>"
+                                name="date"
+                                type="date"
+                                class="form-control userInput labeledInput" />
                         </div>
+
+                        <?php if (array_key_exists('date', $errors)) : ?>
+                            <div class="choose-date">
+                                <?php echo e($errors['date'][0]); ?>
+                            </div>
+                        <?php endif; ?>
 
                     </div>
 
                     <div class="col-md-12 mb-3">
                         <label for="payment_method">Sposób płatności</label>
                         <select
-                            class="custom-select d-block w-100"
+                            class="custom-select d-block w-100 form-control userInput labeledInput"
                             id="payment_method"
                             name="payment_method"
                             required>
                             <option value="">Wybierz...</option>
 
                             <?php foreach ($paymentMethods as $method) : ?>
-                                <option value="<?= e($method) ?>" <?= ($oldFormData['payment_method'] ?? '') === $method ? 'selected' : '' ?>>
-                                    <?= e($method) ?>
+                                <option
+                                    value="<?= e((string)$method['id']) ?>" <?= (string)($oldFormData['payment_method'] ?? '') === (string)$method['id'] ? 'selected' : '' ?>>
+                                    <?= e($method['name']) ?>
                                 </option>
                             <?php endforeach; ?>
 
@@ -74,24 +85,23 @@
                                 <?php echo e($errors['payment_method'][0]); ?>
                             </div>
                         <?php endif; ?>
-
-                        <!-- <div class="invalid-feedback">
-                            Należy wybrać sposób zapłaty.
-                        </div> -->
                     </div>
 
                     <div class="col-md-12 mb-3">
                         <label for="category">Kategoria</label>
                         <select
-                            class="custom-select d-block w-100"
+                            class="custom-select d-block w-100 form-control userInput labeledInput"
                             id="category"
                             name="category"
-                            required=>
+                            required>
 
                             <option value="">Wybierz...</option>
 
                             <?php foreach ($categories as $cat) : ?>
-                                <option value="<?= e($cat) ?>" <?= ($oldFormData['category'] ?? '') === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
+                                <option
+                                    value="<?= e($cat['id']) ?>"
+                                    <?= (string)($oldFormData['category'] ?? '') === (string)$cat['id'] ? 'selected' : '' ?>>
+                                    <?= e($cat['name']) ?></option>
                             <?php endforeach; ?>
 
                         </select>
@@ -101,8 +111,6 @@
                                 <?php echo e($errors['category'][0]); ?>
                             </div>
                         <?php endif; ?>
-
-                        <!-- <div class="invalid-feedback">Należy wybrać kategorię.</div> -->
                     </div>
 
                     <div class="mb-3">

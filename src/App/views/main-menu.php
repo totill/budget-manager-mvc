@@ -7,8 +7,7 @@
             <h1 class="text-center mb-3">Menu główne</h1>
             <a
                 href="/income"
-                class="btn btn-primary w-100 py-2 my-3 btn-main"
-                type="submit">
+                class="btn btn-primary w-100 py-2 my-3 btn-main">
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
@@ -26,8 +25,7 @@
 
             <a
                 href="/expense"
-                class="btn btn-primary w-100 py-2 mb-3 btn-main"
-                type="submit">
+                class="btn btn-primary w-100 py-2 mb-3 btn-main">
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
@@ -44,8 +42,7 @@
             </a>
             <a
                 href="/balance"
-                class="btn btn-primary w-100 py-2 mb-3 btn-main"
-                type="submit">
+                class="btn btn-primary w-100 py-2 mb-3 btn-main">
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
@@ -60,8 +57,7 @@
             </a>
             <a
                 href="/settings"
-                class="btn btn-primary w-100 py-2 mb-3 btn-main"
-                type="submit">
+                class="btn btn-primary w-100 py-2 mb-3 btn-main">
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
@@ -77,8 +73,7 @@
             <hr />
             <a
                 href="/logout"
-                class="btn btn-primary w-100 py-2 mb-3"
-                type="submit">
+                class="btn btn-primary w-100 py-2 mb-3">
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"

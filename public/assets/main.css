@@ -63,6 +63,12 @@ body {
   font-weight: 500;
 }
 
+.btn-second {
+  background-color: rgb(255, 230, 156);
+  color: rgb(69, 63, 120);
+  font-weight: 500;
+}
+
 hr {
   border-top: 2px solid rgb(75, 52, 55);
 }
@@ -99,10 +105,6 @@ hr {
   border-radius: 15px;
 }
 
-.navbar-toggler-icon {
-  margin-bottom: 20px;
-}
-
 #balance-page tr.total-row {
   background-color: rgb(255, 201, 74);
   color: rgb(75, 52, 55);
@@ -128,14 +130,31 @@ hr {
   border-left: 6px solid rgb(133, 31, 17);
 }
 
-#balance-page .alert-success {
+#balance-page .alert-success,
+#settings-page .alert-success,
+#header-login .alert-success {
   background-color: rgb(212, 224, 167);
   border-color: rgb(174, 201, 79);
   color: rgb(75, 52, 55);
 }
 
-#balance-page .alert-danger {
+#balance-page .alert-danger,
+#settings-page .alert-danger,
+#header-login .alert-danger {
   background-color: rgb(236, 205, 201);
   border-color: rgb(238, 175, 168);
   color: rgb(75, 52, 55);
+}
+
+.alert-success {
+  background-color: rgb(212, 224, 167);
+  border-color: rgb(174, 201, 79);
+  color: rgb(75, 52, 55);
+}
+
+.custom-flash {
+  background-color: rgb(212, 224, 167);
+  border-color: rgb(174, 201, 79);
+  color: rgb(75, 52, 55);
+  overflow: hidden;
 }

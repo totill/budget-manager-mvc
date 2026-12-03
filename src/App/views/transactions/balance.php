@@ -3,15 +3,15 @@
 <section id="balance-page">
 
     <div class="container col-xxl-8 px-4 py-5 whole-page">
-        <div
-            class="mask align-items-center h-100 gradient-custom-3 py-3 px-3 login-content">
+        <div class="mask align-items-center h-100 gradient-custom-3 py-3 px-3 login-content">
+            <h4 class="mb-3">Twój bilans</h4>
 
             <div class="col-md-12 mb-3">
                 <?php
                 $selected_period = $_SESSION['selected_period'] ?? '';
                 ?>
                 <form id="form_balance" method="GET" action="balance">
-                    <label for="chooseDate" class="mb-1"><strong>Wybierz okres</strong>
+                    <label for="chooseDate" class="mb-1">Wybierz okres:
                         <select class="form-select" id="chooseDate" name="chooseDate" onchange="handlePeriodChange(this.value)">
                             <option value="">Wybierz...</option>
                             <option value="current_month" <?= $selected_period === 'current_month' ? 'selected' : ''; ?>>Bieżący miesiąc</option>
@@ -40,10 +40,10 @@
                 </form>
             </div>
 
-            <div class=" mb-3">
-                <p><strong>Wybrano okres:</strong>
-                    od <strong><?= htmlspecialchars($startDate) ?></strong>
-                    do <strong><?= htmlspecialchars($endDate) ?></strong>
+            <div class="mb-3">
+                <p>Wybrano okres:
+                    <strong>od <?= htmlspecialchars($startDate) ?>
+                        do <?= htmlspecialchars($endDate) ?></strong>
                 </p>
             </div>
 
@@ -70,17 +70,18 @@
                                             <td><?php echo ($i + 1); ?></td>
                                             <td><?php echo e($income['date']); ?></td>
                                             <td><?php echo e($income['category']); ?></td>
-                                            <td><?php echo e($income['amount']); ?></td>
-                                            <td><?php echo e($income['description']); ?></td>
+                                            <td><?php echo formatAmount($income['amount']); ?></td>
+                                            <td class="text-break" style="max-width: 150px;"><?php echo e($income['description']); ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                     <tr class="total-row fw-bold">
-                                        <td colspan="2">Suma przychodów</td>
-                                        <td class="text-end"><?php echo e($sumIncomes); ?> PLN</td>
+                                        <td colspan="3">Suma przychodów</td>
+                                        <td><?php echo formatAmount($sumIncomes); ?> PLN</td>
+                                        <td></td>
                                     </tr>
                                 <?php else : ?>
                                     <tr>
-                                        <td colspan="5" class="text-center">Brak przychodów w wybranym okresie.</td>
+                                        <td colspan="6" class="text-center">Brak przychodów w wybranym okresie.</td>
                                     </tr>
                                 <?php endif; ?>
                             </tbody>
@@ -112,17 +113,18 @@
                                             <td><?php echo e($expense['date']); ?></td>
                                             <td><?php echo e($expense['payment_method']); ?></td>
                                             <td><?php echo e($expense['category']); ?></td>
-                                            <td><?php echo e($expense['amount']); ?></td>
-                                            <td><?php echo e($expense['description']); ?></td>
+                                            <td><?php echo formatAmount($expense['amount']); ?></td>
+                                            <td class="text-break" style="max-width: 100px;"><?php echo e($expense['description']); ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                     <tr class="total-row fw-bold">
-                                        <td colspan="2">Suma wydatków</td>
-                                        <td class="text-end"><?php echo e($sumExpenses); ?> PLN</td>
+                                        <td colspan="4">Suma wydatków</td>
+                                        <td><?php echo formatAmount($sumExpenses); ?> PLN</td>
+                                        <td></td>
                                     </tr>
                                 <?php else : ?>
                                     <tr>
-                                        <td colspan="5" class="text-center">Brak wydatków w wybranym okresie.</td>
+                                        <td colspan="6" class="text-center">Brak wydatków w wybranym okresie.</td>
                                     </tr>
                                 <?php endif; ?>
 

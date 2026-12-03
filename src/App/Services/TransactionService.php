@@ -5,45 +5,82 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Framework\Database;
-use App\Exceptions\ValidationException;
+// use App\Exceptions\ValidationException;
+use Framework\Exceptions\ValidationException;
 
 class TransactionService
 {
     public function __construct(private Database $db) {}
 
-    public function createIncome(array $formData)
+    public function getUserIncomeCategories(int $userId): array
     {
-        $formattedDate = "{$formData['date']} 00:00:00";
-
-        $this->db->query(
-            "INSERT INTO income(user_id, amount, date, category, description)
-            VALUES(:user_id, :amount, :date, :category, :description)",
+        return $this->db->query(
+            "SELECT id, name FROM income_categories WHERE user_id = :user_id ORDER BY id ASC",
             [
-                'user_id' => $_SESSION['user'],
-                'amount' => $this->normalizeAmount((string) $formData['amount']),
-                'date' => $formattedDate,
-                'category' => $formData['category'],
-                'description' => $formData['description']
+                'user_id' => $userId
             ]
-        );
+        )->findAll();
     }
 
-    public function createExpense(array $formData)
+    public function getUserExpenseCategories(int $userId): array
+    {
+        return $this->db->query(
+            "SELECT id, name FROM expense_categories WHERE user_id = :user_id ORDER BY id ASC",
+            [
+                'user_id' => $userId
+            ]
+        )->findAll();
+    }
+
+    public function getUserPaymentMethods(int $userId): array
+    {
+        return $this->db->query(
+            "SELECT id, name FROM expense_payment_methods WHERE user_id = :user_id ORDER BY id ASC",
+            [
+                'user_id' => $userId
+            ]
+        )->findAll();
+    }
+
+    public function createIncome(array $formData): string
     {
         $formattedDate = "{$formData['date']} 00:00:00";
+        $amount = $this->normalizeAmount($formData['amount']);
 
         $this->db->query(
-            "INSERT INTO expense(user_id, amount, date, category, payment_method, description)
-            VALUES(:user_id, :amount, :date, :category, :payment_method, :description)",
+            "INSERT INTO income(user_id, amount, date, income_category_id, description)
+            VALUES(:user_id, :amount, :date, :income_category_id, :description)",
             [
                 'user_id' => $_SESSION['user'],
-                'amount' => $this->normalizeAmount((string) $formData['amount']),
+                'amount' => $amount,
                 'date' => $formattedDate,
-                'category' => $formData['category'],
-                'payment_method' => $formData['payment_method'],
+                'income_category_id' => (int) $formData['category'],
                 'description' => $formData['description']
             ]
         );
+
+        return $amount;
+    }
+
+    public function createExpense(array $formData): string
+    {
+        $formattedDate = "{$formData['date']} 00:00:00";
+        $amount = $this->normalizeAmount($formData['amount']);
+
+        $this->db->query(
+            "INSERT INTO expense(user_id, amount, date, expense_category_id, expense_payment_method_id, description)
+            VALUES(:user_id, :amount, :date, :expense_category_id, :expense_payment_method_id, :description)",
+            [
+                'user_id' => $_SESSION['user'],
+                'amount' => $amount,
+                'date' => $formattedDate,
+                'expense_category_id' => (int) $formData['category'],
+                'expense_payment_method_id' => (int) $formData['payment_method'],
+                'description' => $formData['description']
+            ]
+        );
+
+        return $amount;
     }
 
     public function calculateDates(string $period, ?string $customStart = null, ?string $customEnd = null): array
@@ -87,18 +124,19 @@ class TransactionService
 
     public function getUserIncomes(int $userId,  string $startDate, string $endDate): array
     {
-        $params =             [
+        $params = [
             'user_id' => $userId,
             'start_date' => $startDate . ' 00:00:00',
             'end_date' => $endDate . ' 23:59:59'
         ];
 
         $incomes = $this->db->query(
-            "SELECT id, amount, DATE_FORMAT(date, '%Y-%m-%d') as date, category, description 
-            FROM income 
-            WHERE user_id = :user_id 
-            AND date BETWEEN :start_date AND :end_date 
-            ORDER BY date DESC",
+            "SELECT i.id, i.amount, DATE_FORMAT(i.date, '%Y-%m-%d') as date, ic.name AS category, i.description 
+            FROM income i
+            LEFT JOIN income_categories ic ON i.income_category_id = ic.id
+            WHERE i.user_id = :user_id 
+            AND i.date BETWEEN :start_date AND :end_date 
+            ORDER BY i.date DESC",
             $params
         )->findAll();
 
@@ -121,11 +159,13 @@ class TransactionService
         ];
 
         $expenses = $this->db->query(
-            "SELECT id, amount, DATE_FORMAT(date, '%Y-%m-%d') as date, payment_method, category, description 
-            FROM expense 
-            WHERE user_id = :user_id 
-            AND date BETWEEN :start_date AND :end_date 
-            ORDER BY date DESC",
+            "SELECT e.id, e.amount, DATE_FORMAT(e.date, '%Y-%m-%d') as date, epm.name AS payment_method, ec.name AS category, e.description 
+            FROM expense e
+            LEFT JOIN expense_categories ec ON e.expense_category_id = ec.id
+            LEFT JOIN expense_payment_methods epm ON e.expense_payment_method_id = epm.id
+            WHERE e.user_id = :user_id 
+            AND e.date BETWEEN :start_date AND :end_date 
+            ORDER BY e.date DESC",
             $params
         )->findAll();
 
@@ -142,10 +182,11 @@ class TransactionService
     public function createBalance(float $sumIncomes, float $sumExpenses): array
     {
         $balance = $sumIncomes - $sumExpenses;
+        $formattedAmount = formatAmount($balance);
 
         if ($balance > 0) {
             return [
-                'amount' => number_format($balance, 2, ',', ' '),
+                'amount' => $formattedAmount,
                 'balanceClass' => 'balance-positive',
                 'alertClass' => 'alert-success',
                 'alertText' => 'Świetnie! Bardzo dobrze zarządzasz finansami.'
@@ -154,7 +195,7 @@ class TransactionService
 
         if ($balance < 0) {
             return [
-                'amount' => number_format($balance, 2, ',', ' '),
+                'amount' => $formattedAmount,
                 'balanceClass' => 'balance-negative',
                 'alertClass' => 'alert-danger',
                 'alertText' => 'Uwaga! Wpadasz w długi.'
@@ -162,7 +203,7 @@ class TransactionService
         }
 
         return [
-            'amount' => number_format($balance, 2, ',', ' '),
+            'amount' => $formattedAmount,
             'balanceClass' => 'balance-zero',
             'alertClass' => 'alert-warning',
             'alertText' => 'Bilans zerowy.'
@@ -187,10 +228,14 @@ class TransactionService
             throw new \InvalidArgumentException('Invalid table');
         }
 
+        $categoryTable = "{$table}_categories";
+        $foreignKey = "{$table}_category_id";
+
         $rows = $this->db->query(
-            "SELECT category, SUM(amount) AS total
-         FROM {$table}
-         WHERE user_id = :user_id AND date BETWEEN :start AND :end
+            "SELECT COALESCE(c.name, 'Bez kategorii') AS category, SUM(t.amount) AS total
+         FROM {$table} t
+         LEFT JOIN {$categoryTable} c ON t.{$foreignKey} = c.id
+         WHERE t.user_id = :user_id AND t.date BETWEEN :start AND :end
          GROUP BY category
          ORDER BY total DESC",
             ['user_id' => $userId, 'start' => "$start 00:00:00", 'end' => "$end 23:59:59"]

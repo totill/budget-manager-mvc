@@ -7,6 +7,7 @@ namespace App\Controllers;
 use Framework\TemplateEngine;
 use App\Services\{ValidatorService, TransactionService};
 use App\Config\Categories;
+use DateTime;
 
 class TransactionController
 {
@@ -14,39 +15,59 @@ class TransactionController
         private TemplateEngine $view,
         private ValidatorService $validatorService,
         private TransactionService $transactionService
-    ) {
-        // $this->transactionService = $transactionService;
-    }
+    ) {}
 
     public function createViewIncome()
     {
+        $categories = $this->transactionService->getUserIncomeCategories((int) $_SESSION['user']);
+
         echo $this->view->render("transactions/income.php", [
-            'categories' => Categories::INCOME,
+            'pageTitle' => 'Dodaj przychód',
+            'categories' => $categories,
         ]);
     }
 
     public function createIncome()
     {
-        $this->validatorService->validateIncome($_POST);
+        $categories = $this->transactionService->getUserIncomeCategories((int) $_SESSION['user']);
+        $allowedCategoryIds = array_map('intval', array_column($categories, 'id'));
 
-        $this->transactionService->createIncome($_POST);
+        $this->validatorService->validateIncome($_POST, $allowedCategoryIds);
+
+        $amount = $this->transactionService->createIncome($_POST);
+        $formattedAmount = formatAmount($amount);
+
+        $_SESSION['flashMessage'] = "Dodano kwotę przychodu w wysokości: {$formattedAmount} zł";
 
         redirectTo('/main-menu');
     }
 
     public function createViewExpense()
     {
+        $categories = $this->transactionService->getUserExpenseCategories((int) $_SESSION['user']);
+        $paymentMethods = $this->transactionService->getUserPaymentMethods((int) $_SESSION['user']);
+
         echo $this->view->render("transactions/expense.php", [
-            'categories' => Categories::EXPENSE,
-            'paymentMethods' => Categories::PAYMENT
+            'pageTitle' => 'Dodaj wydatek',
+            'categories' => $categories,
+            'paymentMethods' => $paymentMethods
         ]);
     }
 
     public function createExpense()
     {
-        $this->validatorService->validateExpense($_POST);
+        $categories = $this->transactionService->getUserExpenseCategories((int) $_SESSION['user']);
+        $allowedCategoryIds = array_map('intval', array_column($categories, 'id'));
 
-        $this->transactionService->createExpense($_POST);
+        $paymentMethods = $this->transactionService->getUserPaymentMethods((int) $_SESSION['user']);
+        $allowedPaymentMethodIds = array_map('intval', array_column($paymentMethods, 'id'));
+
+        $this->validatorService->validateExpense($_POST, $allowedCategoryIds, $allowedPaymentMethodIds);
+
+        $amount = $this->transactionService->createExpense($_POST);
+        $formattedAmount = formatAmount($amount);
+
+        $_SESSION['flashMessage'] = "Dodano nową kwotę wydatku w wysokości: {$formattedAmount} zł";
 
         redirectTo('/main-menu');
     }
@@ -55,16 +76,11 @@ class TransactionController
     {
         $userId = (int) $_SESSION['user'];
 
-        if (!$userId) {
-            header('Location: /login');
-            exit;
-        }
-
         $selectedPeriod = $_GET['chooseDate'] ?? $_SESSION['selected_period'] ?? 'current_month';
         $_SESSION['selected_period'] = $selectedPeriod;
 
-        $customStart = $_GET['customStartDate'] ?? null;
-        $customEnd = $_GET['customEndDate'] ?? null;
+        $customStart = $this->sanitizeDate($_GET['customStartDate'] ?? null);
+        $customEnd = $this->sanitizeDate($_GET['customEndDate'] ?? null);
 
         $dates = $this->transactionService->calculateDates($selectedPeriod, $customStart, $customEnd);
         $incomes = $this->transactionService->getUserIncomes((int) $userId, $dates['start'], $dates['end']);
@@ -90,6 +106,19 @@ class TransactionController
             'expenseByCategory' => $expenses['expenseByCategory']
         ];
 
+        $viewData['pageTitle'] = 'Bilans';
+
         echo $this->view->render("transactions/balance.php", $viewData);
+    }
+
+    private function sanitizeDate(?string $date): ?string
+    {
+        if ($date === null || $date === '') {
+            return null;
+        }
+
+        $parsed = DateTime::createFromFormat('Y-m-d', $date);
+
+        return ($parsed && $parsed->format('Y-m-d') === $date) ? $date : null;
     }
 }

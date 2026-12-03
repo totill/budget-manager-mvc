@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><?php echo e($title); ?> - Budget manager</title>
+    <title><?php echo e($title); ?> - <?php echo e($pageTitle ?? 'Strona główna'); ?></title>
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/css/bootstrap.min.css"
         rel="stylesheet"
@@ -16,7 +16,7 @@
 <body>
     <section id="header-login" class="header">
         <div class="container">
-            <header class="d-flex flex-wrap justify-content-center py-3">
+            <header class="d-flex flex-column flex-md-row align-items-start align-items-md-center py-3">
                 <a
                     href="/"
                     class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none header logo">
@@ -37,4 +37,14 @@
                 </a>
             </header>
         </div>
+
+
     </section>
+
+    <?php if (!empty($flashMessage)) : ?>
+        <div class="pt-2 pb-3 px-4 py-5">
+            <div class="alert <?= htmlspecialchars(!empty($alertClass) ? $alertClass : 'alert-success') ?> m-0">
+                <?= htmlspecialchars(is_array($flashMessage) ? ($flashMessage['alertText'] ?? '') : $flashMessage) ?>
+            </div>
+        </div>
+    <?php endif; ?>

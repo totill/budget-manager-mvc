@@ -68,7 +68,7 @@ class ValidatorService
         ]);
     }
 
-    public function validateIncome(array $formData)
+    public function validateIncome(array $formData, array $allowedCategoryIds)
     {
         $this->validator->validate($formData, [
             'amount' => ['required', 'numeric'],
@@ -77,15 +77,19 @@ class ValidatorService
             'description' => ['lengthMax:255']
         ]);
 
-        if (!in_array($formData['category'], Categories::INCOME, true)) {
+        if (!in_array((int) $formData['category'], $allowedCategoryIds, true)) {
             throw new ValidationException([
                 'category' => ['Nieprawidłowa kategoria przychodu']
             ]);
         }
     }
 
-    public function validateExpense(array $formData)
+    public function validateExpense(array $formData, array $allowedCategoryIds, array $allowedPaymentMethodIds)
     {
+        if (isset($formData['amount'])) {
+            $formData['amount'] = str_replace([' ', ','], ['', '.'], (string) $formData['amount']);
+        }
+
         $this->validator->validate($formData, [
             'amount' => ['required', 'numeric'],
             'date' => ['required', 'dateFormat:Y-m-d'],
@@ -94,10 +98,10 @@ class ValidatorService
             'description' => ['lengthMax:255']
         ]);
 
-        if (!in_array($formData['category'], Categories::EXPENSE, true)) {
+        if (!in_array((int) $formData['category'], $allowedCategoryIds, true)) {
             throw new ValidationException(['category' => ['Nieprawidłowa kategoria']]);
         }
-        if (!in_array($formData['payment_method'], Categories::PAYMENT, true)) {
+        if (!in_array((int)$formData['payment_method'], $allowedPaymentMethodIds, true)) {
             throw new ValidationException(['payment_method' => ['Nieprawidłowa metoda płatności']]);
         }
     }

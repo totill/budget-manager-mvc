@@ -5,8 +5,7 @@
         <div class="row flex-lg-row-reverse align-items-center mx-2 px-3 py-2 login-content">
             <h1 class="text-9xl">404</h1>
             <p class="my-6 font-bold text-xl">
-                The page you are looking for was moved, removed renamed or might never
-                existed.
+                Szukana strona nie istnieje lub została przeniesiona pod inny adres.
             </p>
         </div>
 

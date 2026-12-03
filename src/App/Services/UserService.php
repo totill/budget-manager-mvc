@@ -6,6 +6,7 @@ namespace App\Services;
 
 use Framework\Database;
 use Framework\Exceptions\ValidationException;
+use App\Config\Categories;
 
 class UserService
 {
@@ -39,10 +40,47 @@ class UserService
             ]
         );
 
+        $userId = (int) $this->db->id();
+
+        $this->assignDefaultCategories($userId);
+
         session_regenerate_id();
 
-        $_SESSION['user'] = $this->db->id();
+        $_SESSION['user'] = $userId;
         $_SESSION['name'] = $formData['name'];
+    }
+
+    private function assignDefaultCategories(int $userId): void
+    {
+        foreach (Categories::INCOME as $category) {
+            $this->db->query(
+                "INSERT INTO income_categories (user_id, name) VALUES (:user_id, :name)",
+                [
+                    'user_id' => $userId,
+                    'name' => $category
+                ]
+            );
+        }
+
+        foreach (Categories::EXPENSE as $category) {
+            $this->db->query(
+                "INSERT INTO expense_categories (user_id, name) VALUES (:user_id, :name)",
+                [
+                    'user_id' => $userId,
+                    'name' => $category
+                ]
+            );
+        }
+
+        foreach (Categories::PAYMENT as $method) {
+            $this->db->query(
+                "INSERT INTO expense_payment_methods (user_id, name) VALUES (:user_id, :name)",
+                [
+                    'user_id' => $userId,
+                    'name' => $method
+                ]
+            );
+        }
     }
 
     public function login(array $formData)
@@ -57,7 +95,7 @@ class UserService
         );
 
         if (!$user || !$passwordsMatch) {
-            throw new ValidationException(['password' => ['Invalid credentials']]);
+            throw new ValidationException(['password' => ['Nieprawidłowe dane logowania']]);
         }
 
         session_regenerate_id();

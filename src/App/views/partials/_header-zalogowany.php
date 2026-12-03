@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><?php echo e($title); ?> - Strona główna</title>
+    <title><?php echo e($title); ?> - <?php echo e($pageTitle ?? 'Strona główna'); ?></title>
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/css/bootstrap.min.css"
         rel="stylesheet"
@@ -16,7 +16,7 @@
 <body>
     <section id="header-login" class="header">
         <div class="container">
-            <header class="d-flex flex-wrap justify-content-center py-3">
+            <header class="d-flex flex-column flex-md-row align-items-start align-items-md-center py-3">
                 <a
                     href="/main-menu"
                     class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none header logo">
@@ -35,8 +35,8 @@
                     </svg>
                     <span class="fs-4">&nbsp;Budget Manager</span>
                 </a>
-                <ul class="nav nav-pills align-items-center">
-                    <li class="nav-item px-2">Zalogowany jako:
+                <ul class="nav nav-pills flex-column flex-md-row align-items-start align-items-md-center gap-2">
+                    <li class="nav-item pe-md-2">Zalogowany jako:
                         <?php echo e($_SESSION['name'] ?? ''); ?>
                     </li>
 
@@ -64,14 +64,14 @@
         </div>
     </section>
 
-    <section id="header-navbar" class="header-two">
+    <section id="header-navbar" class="header-two mb-2">
         <div class="container">
-            <header class="d-flex flex-wrap justify-content-center py-2">
+            <header class="py-2">
 
-                <nav class="navbar navbar-expand-lg">
-                    <div class="container-fluid">
+                <nav class="navbar navbar-expand-md">
+                    <div class="container-fluid flex-nowrap align-items-start">
                         <button
-                            class="navbar-toggler mb-1"
+                            class="navbar-toggler me-auto mb-1"
                             type="button"
                             data-bs-toggle="collapse"
                             data-bs-target="#navbarSupportedContent"
@@ -80,8 +80,8 @@
                             aria-label="Toggle navigation">
                             <span class="navbar-toggler-icon"></span>
                         </button>
-                        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <div class="collapse navbar-collapse justify-content-center" id="navbarSupportedContent">
+                            <ul class="navbar-nav mb-2 mb-md-0">
                                 <li class="nav-item">
                                     <a href="/main-menu" class="btn btn-header-two"><svg
                                             xmlns="http://www.w3.org/2000/svg"
@@ -157,5 +157,14 @@
                     </div>
                 </nav>
             </header>
+
+            <?php if (!empty($flashMessage)) : ?>
+                <div class="pt-2 pb-3">
+                    <div class="alert <?= htmlspecialchars(!empty($alertClass) ? $alertClass : 'alert-success') ?> m-0">
+                        <?= htmlspecialchars(is_array($flashMessage) ? ($flashMessage['alertText'] ?? '') : $flashMessage) ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
         </div>
     </section>

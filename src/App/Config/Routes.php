@@ -10,7 +10,8 @@ use App\Controllers\{
     AboutController,
     AuthController,
     TransactionController,
-    ErrorController
+    ErrorController,
+    SettingsController
 };
 use App\Middleware\{AuthRequiredMiddleware, GuestOnlyMiddleware};
 
@@ -29,6 +30,12 @@ function registerRoutes(App $app)
     $app->get('/expense', [TransactionController::class, 'createViewExpense'])->add(AuthRequiredMiddleware::class);
     $app->post('/expense', [TransactionController::class, 'createExpense'])->add(AuthRequiredMiddleware::class);
     $app->get('/balance', [TransactionController::class, 'showBalance'])->add(AuthRequiredMiddleware::class);
+    $app->get('/settings', [SettingsController::class, 'editView'])->add(AuthRequiredMiddleware::class);
+    $app->post('/settings/edit-category', [SettingsController::class, 'editCategory'])->add(AuthRequiredMiddleware::class);
+    $app->post('/settings/add-category', [SettingsController::class, 'addCategory'])->add(AuthRequiredMiddleware::class);
+    $app->delete('/settings/delete-category', [SettingsController::class, 'deleteCategory'])->add(AuthRequiredMiddleware::class);
+    $app->post('/settings/update-user', [SettingsController::class, 'updateUser'])->add(AuthRequiredMiddleware::class);
+    $app->delete('/settings/delete-account', [SettingsController::class, 'deleteAccount'])->add(AuthRequiredMiddleware::class);
 
     $app->setErrorHandler([ErrorController::class, 'notFound']);
 }

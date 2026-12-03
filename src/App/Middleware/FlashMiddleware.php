@@ -21,6 +21,14 @@ class FlashMiddleware implements MiddlewareInterface
 
         unset($_SESSION['oldFormData']);
 
+        $this->view->addGlobal('flashMessage', $_SESSION['flashMessage'] ?? null);
+
+        unset($_SESSION['flashMessage']);
+
+        $this->view->addGlobal('alertClass', $_SESSION['alertClass'] ?? '');
+
+        unset($_SESSION['alertClass']);
+
         $next();
     }
 }

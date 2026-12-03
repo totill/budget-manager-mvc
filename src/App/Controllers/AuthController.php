@@ -17,7 +17,9 @@ class AuthController
 
     public function registerView()
     {
-        echo $this->view->render("register.php");
+        echo $this->view->render("register.php", [
+            'pageTitle' => 'Zarejestruj się',
+        ]);
     }
 
     public function register()
